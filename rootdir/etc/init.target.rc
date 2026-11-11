@@ -354,8 +354,6 @@ on property:service.bootanim.exit=1
     chown system system /sys/class/qcom-battery/wireless_boost_en
     # add for cit to write wls_st38_reg
     chown system system /sys/class/qcom-battery/wls_st38_reg
-    # add for runin to write charger
-    chown system system /sys/class/qcom-battery/usb_charger_en
     # add for slowcharge need to write charger
     chown system system /sys/class/qcom-battery/slowcharge_en
     # add for wls charge online config

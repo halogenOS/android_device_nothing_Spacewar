@@ -1,4 +1,0 @@
-service vendor.lineage_health /vendor/bin/hw/vendor.lineage.health-service.spacewar
-    class hal
-    user system
-    group system

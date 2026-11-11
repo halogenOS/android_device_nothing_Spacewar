@@ -3,19 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-cc_binary {
-    name: "vendor.lineage.health-service.spacewar",
-    vendor: true,
+rust_binary {
+    name: "custom.hardware.health.charging-service.spacewar",
     relative_install_path: "hw",
-    init_rc: ["vendor.lineage.health-service.spacewar.rc"],
-    vintf_fragments: ["vendor.lineage.health-service.spacewar.xml"],
-    srcs: [
-        "service.cpp",
-        "ChargingControl.cpp",
-    ],
-    shared_libs: [
-        "libbase",
-        "libbinder_ndk",
-        "vendor.lineage.health-V2-ndk",
+    vendor: true,
+    init_rc: ["custom.hardware.health.charging-service.spacewar.rc"],
+    vintf_fragment_modules: ["custom.hardware.health.charging-service.xml"],
+    crate_root: "src/main.rs",
+    srcs: ["src/*.rs"],
+    rustlibs: [
+        "libcharge_limit_hal",
+        "liblog_rust",
     ],
 }

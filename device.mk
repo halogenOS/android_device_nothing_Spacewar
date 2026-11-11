@@ -220,7 +220,8 @@ PRODUCT_PACKAGES += \
 
 # Health
 PRODUCT_PACKAGES += \
-    android.hardware.health-service.qti
+    android.hardware.health-service.qti \
+    custom.hardware.health.charging-service.spacewar
 
 # HotwordEnrollement
 PRODUCT_COPY_FILES += \
@@ -259,10 +260,6 @@ PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
 # Lights
 PRODUCT_PACKAGES += \
     android.hardware.light-service.lineage
-
-# Lineage Health
-PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.spacewar
 
 # Codec features
 PRODUCT_PACKAGES += \
