@@ -5,7 +5,7 @@
 //! the USB input and the wireless receiver. The `qti_battery_charger` driver provides these switches
 //! in the battery class.
 
-use charge_limit_hal::{sysfs::Switch, ChargeMode, Charger, Error};
+use charge_limit_hal::{describe, sysfs::Switch, ChargeMode, Charger, Error};
 use log::error;
 
 use crate::inputs::{UsbInput, WirelessInput};
@@ -41,7 +41,7 @@ impl Charger for SpacewarCharger {
         let mut errors = results.into_iter().filter_map(Result::err);
         let first_error = errors.next();
         for other_error in errors {
-            error!("Cannot set the charger to {mode:?}: {other_error:?}");
+            error!("Cannot set the charger to {mode:?}: {}", describe(&other_error));
         }
         first_error.map_or(Ok(()), Err)
     }

@@ -5,6 +5,7 @@
 //! which of them Drain switches off.
 
 use charge_limit_hal::{
+    describe,
     sysfs::{Attribute, Switch},
     ChargeMode, Error,
 };
@@ -143,7 +144,10 @@ impl WirelessInput {
         let pad_drain = if mode == ChargeMode::Drain {
             self.read_pad(receiver_on).map_or_else(
                 |error| {
-                    error!("Cannot read the pad, using Hold until the phone leaves it: {error:?}");
+                    error!(
+                        "Cannot read the pad, using Hold until the phone leaves it: {}",
+                        describe(&error)
+                    );
                     // The pad counts as offline. The pad session then ends once the pad reads
                     // online and then offline.
                     PadDrain::UsesHold { pad_was_online: false }
