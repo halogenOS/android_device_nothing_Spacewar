@@ -1,7 +1,8 @@
 [
   {
     "repository": "android_kernel_nothing_sm7325",
-    "target_path": "kernel/nothing/sm7325"
+    "target_path": "kernel/nothing/sm7325",
+    "revision": "XOS-17.0.1"
   },
   {
     "repository": "android_packages_apps_Glyph",
