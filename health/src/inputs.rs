@@ -6,10 +6,24 @@
 
 use charge_limit_hal::{
     describe,
-    sysfs::{Attribute, Switch},
-    ChargeMode, Error,
+    sysfs::{Attribute, Switch, WriteOnlySwitch},
+    ChargeMode, Error, SetReason,
 };
 use log::error;
+
+/// The name of the wireless power supply, or the path of the sysfs node given as argument. The
+/// kernel uses the name both in uevents of the supply and as its directory in sysfs.
+macro_rules! wireless_supply {
+    () => {
+        "wireless"
+    };
+    ($node:literal) => {
+        concat!("/sys/class/power_supply/", wireless_supply!(), "/", $node)
+    };
+}
+
+/// The name of the wireless power supply in its uevents.
+const WIRELESS_SUPPLY: &str = wireless_supply!();
 
 /// Reads whether a power supply is online, which its `online` node shows with a number other than
 /// 0.
@@ -57,14 +71,19 @@ enum PadDrain {
     /// The receiver is on. Drain switches it off once a pad is online.
     WaitsForPad,
     /// The receiver is off, and no reading with the receiver off has shown the pad yet. A pad that
-    /// goes offline now counts as a link ended by the switch.
+    /// goes offline now counts as a link ended by the switch. The firmware is expected to report the
+    /// link through a uevent of the wireless supply, and a reading on another uevent can come
+    /// before the switch took effect. Only a reading on a wireless uevent leaves this state. The
+    /// driver sends a wireless uevent for every wireless status notification of the firmware
+    /// (`handle_notification` in `qti_battery_charger.c`), so a uevent from before the switch can
+    /// still lead to a reading that comes too early.
     LinkUnchecked,
     /// The receiver is off, and a reading with the receiver off showed the pad online with no
     /// current flowing from it. A pad that goes offline now counts as the phone leaving the pad.
     LinkKept,
-    /// Switching the receiver off ended the pad link or did not stop the current from the pad, the
-    /// receiver read on again, or the pad could not be read. The receiver is on, and Drain uses
-    /// Hold until the phone leaves the pad.
+    /// Switching the receiver off ended the pad link or did not stop the current from the pad, or
+    /// the pad could not be read. The receiver is on, and Drain uses Hold until the phone leaves
+    /// the pad.
     UsesHold {
         /// Whether the pad was online at the last reading.
         pad_was_online: bool,
@@ -85,6 +104,12 @@ impl PadDrain {
             (_, PadReading::OnlineWithReceiverOff(current)) if !current.flows() => Self::LinkKept,
             _ => Self::UsesHold { pad_was_online: pad_online },
         }
+    }
+
+    /// Whether a call for `reason` reads the pad.
+    fn reads_pad_on(self, reason: &SetReason) -> bool {
+        !matches!(self, Self::LinkUnchecked)
+            || matches!(reason, SetReason::PowerSupply(name) if name == WIRELESS_SUPPLY)
     }
 
     const fn switches_receiver_off(self) -> bool {
@@ -120,7 +145,9 @@ impl PadCurrent {
 
 /// The wireless receiver, which takes power from a Qi pad.
 pub(crate) struct WirelessInput {
-    receiver: Switch,
+    /// `wls_st38_en` shows a register of the receiver when read, so the HAL knows the receiver
+    /// only from what it last wrote. The first call writes it.
+    receiver: WriteOnlySwitch,
     online: Attribute,
     current: Attribute,
     pad_drain: PadDrain,
@@ -129,44 +156,51 @@ pub(crate) struct WirelessInput {
 impl WirelessInput {
     pub(crate) const fn new() -> Self {
         Self {
-            receiver: Switch::new("/sys/class/qcom-battery/wls_st38_en"),
-            online: Attribute::new("/sys/class/power_supply/wireless/online"),
-            current: Attribute::new("/sys/class/power_supply/wireless/current_now"),
+            receiver: WriteOnlySwitch::new("/sys/class/qcom-battery/wls_st38_en"),
+            online: Attribute::new(wireless_supply!("online")),
+            current: Attribute::new(wireless_supply!("current_now")),
             pad_drain: PadDrain::WaitsForPad,
         }
     }
 
-    /// Switches the receiver off in Drain while a pad is online, and on otherwise. In Drain, each
-    /// call reads whether the pad link still exists with the receiver off. When it does not, Drain
-    /// uses Hold until the phone leaves the pad. Outside Drain, the call reads only the receiver.
-    pub(crate) fn set(&mut self, mode: ChargeMode) -> Result<(), Error> {
-        let receiver_on = self.receiver.read()?;
-        let pad_drain = if mode == ChargeMode::Drain {
-            self.read_pad(receiver_on).map_or_else(
-                |error| {
-                    error!(
-                        "Cannot read the pad, using Hold until the phone leaves it: {}",
-                        describe(&error)
-                    );
-                    // The pad counts as offline. The pad session then ends once the pad reads
-                    // online and then offline.
-                    PadDrain::UsesHold { pad_was_online: false }
-                },
-                |reading| self.pad_drain.after(reading),
-            )
-        } else {
-            PadDrain::WaitsForPad
+    /// Switches the receiver off in Drain while a pad is online, and on otherwise. In Drain, a call
+    /// reads whether the pad link still exists with the receiver off. In `LinkUnchecked`, only a
+    /// call for a uevent of the wireless supply reads it. When the link does not exist, Drain uses
+    /// Hold until the phone leaves the pad. Outside Drain, the call reads nothing.
+    pub(crate) fn set(&mut self, mode: ChargeMode, reason: &SetReason) -> Result<(), Error> {
+        let pad_drain = match mode {
+            ChargeMode::Drain if self.pad_drain.reads_pad_on(reason) => {
+                self.read_pad().map_or_else(
+                    |error| {
+                        error!(
+                            "Cannot read the pad, using Hold until the phone leaves it: {}",
+                            describe(&error)
+                        );
+                        // The pad counts as offline. The pad session then ends once the pad reads
+                        // online and then offline.
+                        PadDrain::UsesHold { pad_was_online: false }
+                    },
+                    |reading| self.pad_drain.after(reading),
+                )
+            }
+            ChargeMode::Drain => self.pad_drain,
+            ChargeMode::Charge | ChargeMode::Hold => PadDrain::WaitsForPad,
         };
-        write_on_change(&self.receiver, receiver_on, !pad_drain.switches_receiver_off())?;
-        // A failed write leaves the state unchanged. The next call then tries the same change
-        // again.
+        // `LinkUnchecked` means that the receiver is already off, so it is stored only after the
+        // write. Every other state is stored before the write. After a failed write, the next call
+        // then reads the pad in that state and tries the write again. So a state that switches the
+        // receiver off is stored only with the receiver off.
+        if !matches!(pad_drain, PadDrain::LinkUnchecked) {
+            self.pad_drain = pad_drain;
+        }
+        self.receiver.set(!pad_drain.switches_receiver_off())?;
         self.pad_drain = pad_drain;
         Ok(())
     }
 
-    fn read_pad(&self, receiver_on: bool) -> Result<PadReading, Error> {
+    fn read_pad(&self) -> Result<PadReading, Error> {
         let pad_online = is_online(&self.online)?;
-        Ok(if receiver_on {
+        Ok(if !self.pad_drain.switches_receiver_off() {
             PadReading::WithReceiverOn { pad_online }
         } else if pad_online {
             PadReading::OnlineWithReceiverOff(PadCurrent(self.current.read()?))

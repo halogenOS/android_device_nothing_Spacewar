@@ -5,7 +5,7 @@
 //! the USB input and the wireless receiver. The `qti_battery_charger` driver provides these switches
 //! in the battery class.
 
-use charge_limit_hal::{describe, sysfs::Switch, ChargeMode, Charger, Error};
+use charge_limit_hal::{describe, sysfs::Switch, ChargeMode, Charger, Error, SetReason};
 use log::error;
 
 use crate::inputs::{UsbInput, WirelessInput};
@@ -30,13 +30,13 @@ impl SpacewarCharger {
 impl Charger for SpacewarCharger {
     /// Sets the charging switch and then the inputs, also when one of them fails. Returns the first
     /// error and logs the others.
-    fn set(&mut self, mode: ChargeMode) -> Result<(), Error> {
+    fn set(&mut self, mode: ChargeMode, reason: &SetReason) -> Result<(), Error> {
         // The charging switch is set before the inputs. This order means leaving Drain for Hold never
         // charges in between.
         let results = [
             self.charging_enabled.set(mode == ChargeMode::Charge),
             self.usb_input.set(mode),
-            self.wireless_input.set(mode),
+            self.wireless_input.set(mode, reason),
         ];
         let mut errors = results.into_iter().filter_map(Result::err);
         let first_error = errors.next();
