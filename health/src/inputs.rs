@@ -7,7 +7,7 @@
 use charge_limit_hal::{
     describe,
     sysfs::{Attribute, Switch, WriteOnlySwitch},
-    ChargeMode, Error, SetReason,
+    AppliedMode, ChargeMode, Error, SetReason,
 };
 use log::error;
 
@@ -115,6 +115,19 @@ impl PadDrain {
     const fn switches_receiver_off(self) -> bool {
         matches!(self, Self::LinkUnchecked | Self::LinkKept)
     }
+
+    /// What the charger does in `mode` with the pad in this state. The pad powers the phone without
+    /// charging it where Drain uses Hold, and counts as present only while the pad link exists with
+    /// the receiver off.
+    fn applied_mode(self, mode: ChargeMode) -> AppliedMode {
+        match self {
+            Self::UsesHold { pad_was_online: true } => AppliedMode::Hold,
+            Self::LinkKept => AppliedMode::Drain { charger_present: true },
+            Self::WaitsForPad | Self::LinkUnchecked | Self::UsesHold { pad_was_online: false } => {
+                mode.into()
+            }
+        }
+    }
 }
 
 /// The receiver and the pad, as read in Drain.
@@ -166,8 +179,14 @@ impl WirelessInput {
     /// Switches the receiver off in Drain while a pad is online, and on otherwise. In Drain, a call
     /// reads whether the pad link still exists with the receiver off. In `LinkUnchecked`, only a
     /// call for a uevent of the wireless supply reads it. When the link does not exist, Drain uses
-    /// Hold until the phone leaves the pad. Outside Drain, the call reads nothing.
-    pub(crate) fn set(&mut self, mode: ChargeMode, reason: &SetReason) -> Result<(), Error> {
+    /// Hold until the phone leaves the pad. Outside Drain, the call switches the receiver on
+    /// without reading the pad. Returns what the charger does in `mode` with the Drain state on
+    /// the pad after the call.
+    pub(crate) fn set(
+        &mut self,
+        mode: ChargeMode,
+        reason: &SetReason,
+    ) -> Result<AppliedMode, Error> {
         let pad_drain = match mode {
             ChargeMode::Drain if self.pad_drain.reads_pad_on(reason) => {
                 self.read_pad().map_or_else(
@@ -195,7 +214,7 @@ impl WirelessInput {
         }
         self.receiver.set(!pad_drain.switches_receiver_off())?;
         self.pad_drain = pad_drain;
-        Ok(())
+        Ok(pad_drain.applied_mode(mode))
     }
 
     fn read_pad(&self) -> Result<PadReading, Error> {
