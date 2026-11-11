@@ -60,6 +60,12 @@ BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_RAMDISK_USE_LZ4 := true
 TARGET_KERNEL_SOURCE := kernel/nothing/sm7325
 TARGET_KERNEL_CONFIG := vendor/lahaina-qgki_defconfig vendor/debugfs.config
+
+# Kernel console and debug shell on the USB serial gadget
+ifeq ($(TARGET_BUILD_VARIANT),eng)
+BOARD_KERNEL_CMDLINE += console=ttyGS0,115200n8 androidboot.console=ttyGS0
+TARGET_KERNEL_CONFIG += vendor/serial_console.config
+endif
 TARGET_KERNEL_NO_GCC := true
 TARGET_KERNEL_CLANG_VERSION := r596125
 
@@ -159,6 +165,10 @@ include device/qcom/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/public
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
+
+ifeq ($(TARGET_BUILD_VARIANT),eng)
+BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor-eng
+endif
 
 # Verified Boot
 BOARD_AVB_ENABLE := true

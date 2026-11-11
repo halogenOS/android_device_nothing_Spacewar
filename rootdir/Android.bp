@@ -81,6 +81,13 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
+    name: "init.serial-console.rc",
+    src: "etc/init.serial-console.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+prebuilt_etc {
     name: "init.target.rc",
     licenses: ["device_nothing_Spacewar_bsd_3_clause_as_is_license"],
     src: "etc/init.target.rc",

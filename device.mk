@@ -246,6 +246,9 @@ PRODUCT_PACKAGES += \
     init.Spacewar.rc \
     ueventd.qcom.rc
 
+PRODUCT_PACKAGES_ENG += \
+    init.serial-console.rc
+
 # ION
 $(call soong_config_set_bool,libion,legacy_impl,true)
 
