@@ -480,3 +480,4 @@ firmware_directories /vendor/firmware_mnt/image/ /mnt/vendor/persist/
 # Battery
 /sys/class/qcom-battery                                 charging_enabled                0660    system  vendor_charge_limit
 /sys/class/qcom-battery                                 usb_charger_en                  0660    system  vendor_charge_limit
+/sys/class/qcom-battery                                 wls_st38_en                     0660    system  vendor_charge_limit

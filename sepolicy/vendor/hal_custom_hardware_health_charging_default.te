@@ -12,6 +12,11 @@ binder_call(hal_custom_hardware_health_charging_default, servicemanager)
 # Power supply uevents
 allow hal_custom_hardware_health_charging_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
 
-# Battery level, and the charging and USB input switches of the battery class
+# The HAL reads the battery level and writes the switches of the battery class: charging, USB input
+# and wireless receiver.
 allow hal_custom_hardware_health_charging_default vendor_sysfs_battery_supply:dir r_dir_perms;
 allow hal_custom_hardware_health_charging_default vendor_sysfs_battery_supply:file rw_file_perms;
+
+# The HAL reads whether a cable or a pad is online, and the current from the pad.
+allow hal_custom_hardware_health_charging_default vendor_sysfs_usb_supply:dir search;
+allow hal_custom_hardware_health_charging_default vendor_sysfs_usb_supply:file { read open getattr };

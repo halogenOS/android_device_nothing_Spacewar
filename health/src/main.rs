@@ -13,6 +13,7 @@
 )]
 
 mod charger;
+mod inputs;
 
 use std::process::ExitCode;
 
