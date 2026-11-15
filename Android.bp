@@ -12,6 +12,65 @@ soong_namespace {
     ],
 }
 
+package {
+    default_applicable_licenses: ["device_nothing_Spacewar_license"],
+}
+
+license {
+    name: "device_nothing_Spacewar_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: [":Apache-2.0-License-Text"],
+}
+
+// The licenses of the files from Qualcomm and The Linux Foundation in rootdir, configs/audio and
+// configs/media. A module or package whose files carry one names it. PRODUCT_COPY_FILES gives a
+// copied file the licenses of the closest package above it, so a directory holds only files with
+// the licenses of its package.
+license {
+    name: "device_nothing_Spacewar_bsd_3_clause_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["LICENSE_BSD-3-Clause"],
+}
+
+// The BSD-3-Clause files whose disclaimer starts with THIS SOFTWARE IS PROVIDED "AS IS". The
+// header of audio_platform_info_qrd.xml leaves out the WHETHER IN CONTRACT line of that disclaimer.
+license {
+    name: "device_nothing_Spacewar_bsd_3_clause_as_is_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["LICENSE_BSD-3-Clause-as-is"],
+}
+
+license {
+    name: "device_nothing_Spacewar_bsd_3_clause_clear_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause-Clear"],
+    license_text: ["LICENSE_BSD-3-Clause-Clear"],
+}
+
+license {
+    name: "device_nothing_Spacewar_qualcomm_proprietary_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["legacy_proprietary"],
+    license_text: ["LICENSE_Qualcomm-proprietary"],
+}
+
+license {
+    name: "device_nothing_Spacewar_not_a_contribution_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["legacy_not_a_contribution"],
+    license_text: ["LICENSE_Not-a-Contribution"],
+}
+
+// The files of the stock firmware, copied into configs/stock and edited there.
+license {
+    name: "device_nothing_Spacewar_unfree_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["unfree"],
+}
+
 install_symlink {
     name: "firmware_WCNSS_qcom_cfg.ini_symlink",
     vendor: true,

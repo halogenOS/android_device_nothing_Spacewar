@@ -1,0 +1,10 @@
+// SPDX-FileCopyrightText: The halogenOS Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: [
+        "device_nothing_Spacewar_license",
+        "device_nothing_Spacewar_qualcomm_proprietary_license",
+        "device_nothing_Spacewar_not_a_contribution_license",
+    ],
+}

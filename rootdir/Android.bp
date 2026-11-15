@@ -4,27 +4,41 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+package {
+    default_applicable_licenses: ["device_nothing_Spacewar_license"],
+}
+
 // Init scripts
 sh_binary {
     name: "init.class_main.sh",
+    licenses: ["device_nothing_Spacewar_bsd_3_clause_license"],
     src: "bin/init.class_main.sh",
     vendor: true,
 }
 
 sh_binary {
     name: "init.kernel.post_boot.sh",
+    licenses: [
+        "device_nothing_Spacewar_bsd_3_clause_license",
+        "device_nothing_Spacewar_qualcomm_proprietary_license",
+    ],
     src: "bin/init.kernel.post_boot.sh",
     vendor: true,
 }
 
 sh_binary {
     name: "init.qcom.sh",
+    licenses: ["device_nothing_Spacewar_bsd_3_clause_license"],
     src: "bin/init.qcom.sh",
     vendor: true,
 }
 
 sh_binary {
     name: "init.qti.kernel.sh",
+    licenses: [
+        "device_nothing_Spacewar_bsd_3_clause_license",
+        "device_nothing_Spacewar_qualcomm_proprietary_license",
+    ],
     src: "bin/init.qti.kernel.sh",
     vendor: true,
 }
@@ -32,6 +46,7 @@ sh_binary {
 // fstab
 prebuilt_etc {
     name: "fstab.default",
+    licenses: ["device_nothing_Spacewar_bsd_3_clause_clear_license"],
     src: "etc/fstab.default",
     vendor: true,
     vendor_ramdisk_available: true,
@@ -40,6 +55,7 @@ prebuilt_etc {
 // Init configuration files
 prebuilt_etc {
     name: "init.qcom.rc",
+    licenses: ["device_nothing_Spacewar_bsd_3_clause_license"],
     src: "etc/init.qcom.rc",
     sub_dir: "init/hw",
     vendor: true,
@@ -47,6 +63,10 @@ prebuilt_etc {
 
 prebuilt_etc {
     name: "init.qti.kernel.rc",
+    licenses: [
+        "device_nothing_Spacewar_bsd_3_clause_license",
+        "device_nothing_Spacewar_qualcomm_proprietary_license",
+    ],
     src: "etc/init.qti.kernel.rc",
     sub_dir: "init/hw",
     vendor: true,
@@ -54,6 +74,7 @@ prebuilt_etc {
 
 prebuilt_etc {
     name: "init.recovery.qcom.rc",
+    licenses: ["device_nothing_Spacewar_bsd_3_clause_license"],
     src: "etc/init.recovery.qcom.rc",
     sub_dir: "init",
     recovery: true,
@@ -61,6 +82,7 @@ prebuilt_etc {
 
 prebuilt_etc {
     name: "init.target.rc",
+    licenses: ["device_nothing_Spacewar_bsd_3_clause_as_is_license"],
     src: "etc/init.target.rc",
     sub_dir: "init/hw",
     vendor: true,
@@ -75,6 +97,7 @@ prebuilt_etc {
 
 prebuilt_etc {
     name: "ueventd.qcom.rc",
+    licenses: ["device_nothing_Spacewar_bsd_3_clause_license"],
     filename: "ueventd.rc",
     src: "etc/ueventd.qcom.rc",
     vendor: true,

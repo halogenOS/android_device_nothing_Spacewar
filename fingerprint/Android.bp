@@ -5,6 +5,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+package {
+    default_applicable_licenses: ["device_nothing_Spacewar_license"],
+}
+
 cc_binary {
     name: "android.hardware.biometrics.fingerprint-service.nothing",
     init_rc: ["android.hardware.biometrics.fingerprint-service.nothing.rc"],

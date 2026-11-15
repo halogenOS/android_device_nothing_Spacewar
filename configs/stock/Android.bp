@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: The halogenOS Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["device_nothing_Spacewar_unfree_license"],
+}
+
+// The three files below are our edits of stock files. fetch-public-sources places each file by
+// applying its delta file to the stock copy from the public source; its write-deltas command writes
+// the delta files again after an edit.
+
+// A vendor tree of Spacewar with the stock public.libraries.txt of V3.2-260416-1140, the firmware
+// of vendor/nothing/Spacewar.
+public_source {
+    name: "Spacewar-pixys-vendor",
+    git: "https://github.com/PixysOS-Devices/vendor_nothing_Spacewar",
+    commit: "58cc218d9eba8a6c5667ad2ad26d58989ecb4f46",
+}
+
+// The firmware release V3.2-260416-1140 of Spacewar in the nothing_archive collection, the images
+// of its logical partitions in two 7z parts.
+public_source {
+    name: "Spacewar-firmware",
+    image_archive_parts: [
+        {
+            url: "https://github.com/spike0en/nothing_archive/releases/download/Spacewar_V3.2-260416-1140/Spacewar_V3.2-260416-1140-image-logical.7z.001",
+            sha256: "3a8d3d0b972d23127d859f104468b107d68c3f58d72c79f67f1ec932a1e4a969",
+            size: 2097152000,
+        },
+        {
+            url: "https://github.com/spike0en/nothing_archive/releases/download/Spacewar_V3.2-260416-1140/Spacewar_V3.2-260416-1140-image-logical.7z.002",
+            sha256: "b374d2da52034659f8a3fe78bc73794873485fbe3c1db4d551327a3e95c1c5a4",
+            size: 642095320,
+        },
+    ],
+}
+
+public_source_file {
+    src: "WCNSS_qcom_cfg.ini",
+    from: "Spacewar-firmware",
+    path: "vendor/etc/wifi/qca6750/WCNSS_qcom_cfg.ini",
+    sha256: "a6ac5c04c2b6be68e9738465d6e49165b9d51f3c3c4de08e8bdcd9641eb3d077",
+    size: 12013,
+    delta: "WCNSS_qcom_cfg.ini.delta.json",
+}
+
+public_source_file {
+    src: "public.libraries.txt",
+    from: "Spacewar-pixys-vendor",
+    path: "proprietary/vendor/etc/public.libraries.txt",
+    sha256: "201805a99a120cd8462491f60e5ed9bf8431007a4de2eb182c6db9963b984ad1",
+    size: 675,
+    delta: "public.libraries.txt.delta.json",
+}
+
+public_source_file {
+    src: "display_id_4630946480328692354.xml",
+    from: "Spacewar-firmware",
+    path: "vendor/etc/displayconfig/display_id_4630946480328692354.xml",
+    sha256: "439e016ff8f5b41b34b2e1080898bf01191faa23be17501af2ea7c99c784ad4b",
+    size: 2498,
+    delta: "display_id_4630946480328692354.xml.delta.json",
+}

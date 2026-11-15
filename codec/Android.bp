@@ -1,3 +1,7 @@
+package {
+    default_applicable_licenses: ["device_nothing_Spacewar_license"],
+}
+
 cc_binary {
     name: "custom.media.codec.features-service.spacewar",
     vintf_fragments: ["custom.media.codec.features-service.spacewar.xml"],

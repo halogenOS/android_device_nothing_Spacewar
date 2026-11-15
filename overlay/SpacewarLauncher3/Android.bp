@@ -3,6 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+package {
+    default_applicable_licenses: ["device_nothing_Spacewar_license"],
+}
+
 runtime_resource_overlay {
     name: "SpacewarLauncher3",
     vendor: true,

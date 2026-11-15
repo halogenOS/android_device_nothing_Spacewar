@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: The halogenOS Project
+# SPDX-License-Identifier: Apache-2.0
+
+# fetch-public-sources places these files from their public sources and the delta files of our
+# edits, as Android.bp declares.
+/WCNSS_qcom_cfg.ini
+/display_id_4630946480328692354.xml
+/public.libraries.txt
