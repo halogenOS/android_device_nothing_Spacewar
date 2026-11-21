@@ -2,3 +2,7 @@ get_prop(vendor_init, bootanim_system_prop)
 
 # Allow vendor init to set SSR property
 set_prop(vendor_init, vendor_ssr_prop)
+
+# CNE and media parser properties set from vendor.prop
+set_prop(vendor_init, vendor_cnd_prop)
+set_prop(vendor_init, vendor_mm_parser_prop)
