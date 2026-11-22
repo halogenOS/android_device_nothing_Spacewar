@@ -6,7 +6,7 @@
 
 use charge_limit_hal::{
     describe,
-    sysfs::{Attribute, Switch, WriteOnlySwitch},
+    sysfs::{Attribute, OnlineAttribute, Switch, WriteOnlySwitch},
     AppliedMode, ChargeMode, Error, SetReason,
 };
 use log::error;
@@ -25,12 +25,6 @@ macro_rules! wireless_supply {
 /// The name of the wireless power supply in its uevents.
 const WIRELESS_SUPPLY: &str = wireless_supply!();
 
-/// Reads whether a power supply is online, which its `online` node shows with a number other than
-/// 0.
-fn is_online(online: &Attribute) -> Result<bool, Error> {
-    Ok(online.read()? != 0)
-}
-
 /// Writes `on` to `switch` when it differs from `was_on`, the value read from the switch in the
 /// same call.
 fn write_on_change(switch: &Switch, was_on: bool, on: bool) -> Result<(), Error> {
@@ -44,14 +38,14 @@ fn write_on_change(switch: &Switch, was_on: bool, on: bool) -> Result<(), Error>
 /// The USB input that powers the phone from a cable.
 pub(crate) struct UsbInput {
     switch: Switch,
-    online: Attribute,
+    online: OnlineAttribute,
 }
 
 impl UsbInput {
     pub(crate) const fn new() -> Self {
         Self {
             switch: Switch::new("/sys/class/qcom-battery/usb_charger_en"),
-            online: Attribute::new("/sys/class/power_supply/usb/online"),
+            online: OnlineAttribute::new("/sys/class/power_supply/usb/online"),
         }
     }
 
@@ -59,7 +53,7 @@ impl UsbInput {
     /// only after Drain ends, whatever `online` reads with the input off.
     pub(crate) fn set(&self, mode: ChargeMode) -> Result<(), Error> {
         let input_on = self.switch.read()?;
-        let input_off = mode == ChargeMode::Drain && (!input_on || is_online(&self.online)?);
+        let input_off = mode == ChargeMode::Drain && (!input_on || self.online.is_online()?);
         write_on_change(&self.switch, input_on, !input_off)
     }
 }
@@ -109,7 +103,7 @@ impl PadDrain {
     /// Whether a call for `reason` reads the pad.
     fn reads_pad_on(self, reason: &SetReason) -> bool {
         !matches!(self, Self::LinkUnchecked)
-            || matches!(reason, SetReason::PowerSupply(name) if name == WIRELESS_SUPPLY)
+            || matches!(reason, SetReason::PowerSupply(uevent) if uevent.name == WIRELESS_SUPPLY)
     }
 
     const fn switches_receiver_off(self) -> bool {
@@ -161,7 +155,7 @@ pub(crate) struct WirelessInput {
     /// `wls_st38_en` shows a register of the receiver when read, so the HAL knows the receiver
     /// only from what it last wrote. The first call writes it.
     receiver: WriteOnlySwitch,
-    online: Attribute,
+    online: OnlineAttribute,
     current: Attribute,
     pad_drain: PadDrain,
 }
@@ -170,7 +164,7 @@ impl WirelessInput {
     pub(crate) const fn new() -> Self {
         Self {
             receiver: WriteOnlySwitch::new("/sys/class/qcom-battery/wls_st38_en"),
-            online: Attribute::new(wireless_supply!("online")),
+            online: OnlineAttribute::new(wireless_supply!("online")),
             current: Attribute::new(wireless_supply!("current_now")),
             pad_drain: PadDrain::WaitsForPad,
         }
@@ -218,7 +212,7 @@ impl WirelessInput {
     }
 
     fn read_pad(&self) -> Result<PadReading, Error> {
-        let pad_online = is_online(&self.online)?;
+        let pad_online = self.online.is_online()?;
         Ok(if !self.pad_drain.switches_receiver_off() {
             PadReading::WithReceiverOn { pad_online }
         } else if pad_online {
