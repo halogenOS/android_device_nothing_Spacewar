@@ -216,7 +216,7 @@ PRODUCT_PACKAGES += \
 # Fingerprint
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint-service.nothing \
-    custom.hardware.biometrics.fingerprint.udfps-service.nothing
+    custom.hardware.biometrics.fingerprint.udfps-service.sde
 
 # Health
 PRODUCT_PACKAGES += \

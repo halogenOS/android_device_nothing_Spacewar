@@ -60,24 +60,3 @@ cc_library_headers {
     header_libs: ["libhardware_headers"],
     export_header_lib_headers: ["libhardware_headers"],
 }
-
-cc_binary {
-    name: "custom.hardware.biometrics.fingerprint.udfps-service.nothing",
-    vintf_fragments: ["custom.hardware.biometrics.fingerprint.udfps-service.nothing.xml"],
-    init_rc: ["custom.hardware.biometrics.fingerprint.udfps-service.nothing.rc"],
-    relative_install_path: "hw",
-    vendor: true,
-    srcs: [
-        "UdfpsExtension.cpp",
-        "udfps_service.cpp",
-    ],
-    header_libs: [
-        "generated_kernel_headers",
-    ],
-    shared_libs: [
-        "libbase",
-        "liblog",
-        "libbinder_ndk",
-        "custom.hardware.biometrics.fingerprint.udfps-V1-ndk",
-    ],
-}
